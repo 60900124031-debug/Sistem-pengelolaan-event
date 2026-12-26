@@ -8,6 +8,7 @@ from audit_log.tracker import MemoryLogTracker
 from business_logic.exceptions import DomainError
 from data_access import models  # noqa: F401  (mendaftarkan tabel)
 from data_access.database import Base, engine
+from presentation.evaluator_routes import router as evaluator_router
 from presentation.routes import router
 
 
@@ -19,6 +20,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="GelarAcara", lifespan=lifespan)
 app.include_router(router)
+app.include_router(evaluator_router)
 tracker = MemoryLogTracker()
 
 
