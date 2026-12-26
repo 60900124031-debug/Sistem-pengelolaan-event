@@ -1,0 +1,107 @@
+import uuid
+
+from business_logic.exceptions import (
+    DuplicateRegistrationError,
+    EventInUseError,
+    InvalidEventError,
+    NotFoundError,
+    QuotaExceededError,
+)
+from data_access.models import Event, Participant, Registration, TicketType
+
+
+class EventService:
+    def __init__(self, repo):
+        self.repo = repo  # dependency injection
+
+    def _check_name(self, nama):
+        if len(nama.strip()) < 3:
+            raise InvalidEventError("Nama acara minimal 3 karakter")
+
+    def get_event(self, event_id):
+        event = self.repo.get_event(event_id)
+        if event is None:
+            raise NotFoundError("Acara tidak ditemukan")
+        return event
+
+    def list_events(self):
+        return self.repo.list_events()
+
+    def list_tickets(self, event_id):
+        self.get_event(event_id)
+        return self.repo.list_tickets(event_id)
+
+    def create_event(self, data: dict):
+        self._check_name(data["nama"])
+        event = self.repo.add(Event(**data))
+        self.repo.commit()
+        return event
+
+    def update_event(self, event_id, data: dict):
+        self._check_name(data["nama"])
+        event = self.get_event(event_id)
+        for key, value in data.items():
+            setattr(event, key, value)
+        self.repo.commit()
+        return event
+
+    def delete_event(self, event_id):
+        event = self.get_event(event_id)
+        if self.repo.event_has_registrations(event_id):
+            raise EventInUseError("Acara sudah memiliki pendaftar, tidak bisa dihapus")
+        self.repo.delete_event(event)
+        self.repo.commit()
+
+    def add_ticket(self, event_id, data: dict):
+        self.get_event(event_id)
+        ticket = self.repo.add(TicketType(event_id=event_id, **data))
+        self.repo.commit()
+        return ticket
+
+    def register(self, ticket_type_id, nama, email, no_hp):
+        ticket = self.repo.get_ticket(ticket_type_id)
+        if ticket is None:
+            raise NotFoundError("Jenis tiket tidak ditemukan")
+
+        email = email.lower()
+        participant = self.repo.get_participant_by_email(email)
+        if participant is None:
+            participant = self.repo.add(Participant(nama=nama, email=email, no_hp=no_hp))
+        elif self.repo.is_registered(participant.id, ticket.event_id):
+            raise DuplicateRegistrationError("Email ini sudah terdaftar di acara tersebut")
+
+        # Jika gagal, session ditutup tanpa commit sehingga semuanya dibatalkan
+        if not self.repo.take_quota(ticket_type_id):
+            raise QuotaExceededError("Kuota tiket sudah habis")
+
+        registration = self.repo.add(
+            Registration(
+                participant_id=participant.id,
+                ticket_type_id=ticket_type_id,
+                token=str(uuid.uuid4()),
+                harga_akhir=ticket.harga,
+            )
+        )
+        self.repo.commit()
+        return registration
+
+    def cancel_registration(self, token):
+        registration = self.repo.get_registration(token)
+        if registration is None or not self.repo.cancel(token):
+            raise NotFoundError("Registrasi aktif tidak ditemukan")
+        self.repo.return_quota(registration.ticket_type_id)
+        self.repo.commit()
+
+    def list_registrations(self):
+        return [
+            {
+                "token": r.token,
+                "status": r.status,
+                "harga_akhir": r.harga_akhir,
+                "nama": p.nama,
+                "email": p.email,
+                "acara": e.nama,
+                "tiket": t.nama,
+            }
+            for r, p, t, e in self.repo.list_registrations()
+        ]
