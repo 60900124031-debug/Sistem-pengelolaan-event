@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daftar Acara (CSR)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; }
+    article { border: 1px solid #ccc; border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }
+    h2 { margin: 0 0 4px; }
+  </style>
+</head>
+<body>
+  <nav><a href="/csr">CSR</a> | <a href="/ssr">SSR</a> | <a href="/monitoring">Monitoring</a></nav>
+  <h1>Daftar Acara</h1>
+  <main id="daftar"><p>Memuat data...</p></main>
+
+  <script>
+    const daftar = document.getElementById("daftar");
+
+    function buat(tag, teks) {
+      const elemen = document.createElement(tag);
+      elemen.textContent = teks;
+      return elemen;
+    }
+
+    async function muat() {
+      try {
+        const respons = await fetch("/api/catalog");
+        if (!respons.ok) throw new Error("status " + respons.status);
+        const acara = await respons.json();
+
+        const kartu = acara.map((item) => {
+          const artikel = document.createElement("article");
+          const tiket = document.createElement("ul");
+          for (const t of item.tiket) {
+            tiket.append(buat("li", `${t.nama}: Rp${t.harga} (sisa ${t.sisa_kuota})`));
+          }
+          artikel.append(buat("h2", item.nama), buat("p", `${item.lokasi} - ${item.tanggal}`), tiket);
+          return artikel;
+        });
+        daftar.replaceChildren(...(kartu.length ? kartu : [buat("p", "Belum ada acara.")]));
+      } catch (error) {
+        daftar.replaceChildren(buat("p", "Gagal memuat data: " + error.message));
+      }
+    }
+
+    muat();
+  </script>
+</body>
+</html>

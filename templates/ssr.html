@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daftar Acara (SSR)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; }
+    article { border: 1px solid #ccc; border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }
+    h2 { margin: 0 0 4px; }
+  </style>
+</head>
+<body>
+  <nav><a href="/csr">CSR</a> | <a href="/ssr">SSR</a> | <a href="/monitoring">Monitoring</a></nav>
+  <h1>Daftar Acara</h1>
+  <main>
+    {% for item in acara %}
+    <article>
+      <h2>{{ item.nama }}</h2>
+      <p>{{ item.lokasi }} - {{ item.tanggal }}</p>
+      <ul>
+        {% for t in item.tiket %}
+        <li>{{ t.nama }}: Rp{{ t.harga }} (sisa {{ t.sisa_kuota }})</li>
+        {% endfor %}
+      </ul>
+    </article>
+    {% else %}
+    <p>Belum ada acara.</p>
+    {% endfor %}
+  </main>
+</body>
+</html>

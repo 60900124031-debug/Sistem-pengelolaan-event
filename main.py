@@ -12,6 +12,7 @@ from data_access.database import Base, engine
 from presentation.evaluator_routes import router as evaluator_router
 from presentation.monitoring_routes import manager
 from presentation.monitoring_routes import router as monitoring_router
+from presentation.page_routes import router as page_router
 from presentation.routes import router
 from realtime.push import server_push
 
@@ -28,6 +29,7 @@ app = FastAPI(title="GelarAcara", lifespan=lifespan)
 app.include_router(router)
 app.include_router(evaluator_router)
 app.include_router(monitoring_router)
+app.include_router(page_router)
 tracker = MemoryLogTracker()
 
 
