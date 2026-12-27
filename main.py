@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
@@ -9,18 +10,24 @@ from business_logic.exceptions import DomainError
 from data_access import models  # noqa: F401  (mendaftarkan tabel)
 from data_access.database import Base, engine
 from presentation.evaluator_routes import router as evaluator_router
+from presentation.monitoring_routes import manager
+from presentation.monitoring_routes import router as monitoring_router
 from presentation.routes import router
+from realtime.push import server_push
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(engine)
+    tugas_push = asyncio.create_task(server_push(manager))
     yield
+    tugas_push.cancel()
 
 
 app = FastAPI(title="GelarAcara", lifespan=lifespan)
 app.include_router(router)
 app.include_router(evaluator_router)
+app.include_router(monitoring_router)
 tracker = MemoryLogTracker()
 
 
