@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitoring GelarAcara</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    #riwayat { height: 220px; overflow-y: auto; border: 1px solid #ccc; padding: 8px; }
+    form { display: flex; gap: 8px; margin-top: 8px; }
+    input { flex: 1; padding: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Monitoring Real-Time</h1>
+  <p>Status: <strong id="status">Menghubungkan...</strong> | Pengguna online: <strong id="online">0</strong></p>
+
+  <h2>Sisa Kuota Tiket</h2>
+  <p>Diperbarui server: <span id="update">menunggu...</span></p>
+  <table>
+    <thead><tr><th>Acara</th><th>Tiket</th><th>Sisa Kuota</th></tr></thead>
+    <tbody id="kuota"></tbody>
+  </table>
+
+  <h2>Riwayat Pesan</h2>
+  <div id="riwayat"></div>
+  <form id="form">
+    <input id="isi" placeholder="Tulis pesan" maxlength="200">
+    <button>Kirim</button>
+  </form>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+    let socket;
+
+    function sambungkan() {
+      socket = new WebSocket(`ws://${location.host}/ws`);
+      socket.onopen = () => (el("status").textContent = "Terhubung");
+      socket.onclose = () => {
+        el("status").textContent = "Terputus, mencoba lagi...";
+        setTimeout(sambungkan, 3000);
+      };
+      socket.onmessage = (event) => {
+        const pesan = JSON.parse(event.data);
+        if (pesan.tipe === "online") {
+          el("online").textContent = pesan.jumlah;
+        } else if (pesan.tipe === "kuota") {
+          el("update").textContent = pesan.waktu;
+          el("kuota").replaceChildren(...pesan.data.map((item) => {
+            const baris = document.createElement("tr");
+            for (const nilai of [item.acara, item.tiket, item.sisa_kuota]) {
+              baris.insertCell().textContent = nilai;
+            }
+            return baris;
+          }));
+        } else {
+          const baris = document.createElement("div");
+          baris.textContent = `[${pesan.waktu}] ${pesan.pengirim}: ${pesan.isi}`;
+          el("riwayat").append(baris);
+          el("riwayat").scrollTop = el("riwayat").scrollHeight;
+        }
+      };
+    }
+
+    el("form").onsubmit = (event) => {
+      event.preventDefault();
+      if (socket.readyState === WebSocket.OPEN) {
+        socket.send(el("isi").value);
+        el("isi").value = "";
+      }
+    };
+
+    sambungkan();
+  </script>
+</body>
+</html>
