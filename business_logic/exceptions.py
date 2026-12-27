@@ -24,3 +24,7 @@ class EventInUseError(DomainError):
 
 class CheckInError(DomainError):
     status_code = 409
+
+
+class PriceError(DomainError):
+    status_code = 503

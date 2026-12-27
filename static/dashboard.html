@@ -7,10 +7,17 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <nav><a href="/">Dashboard</a><a href="/acara">Acara</a><a href="/registrasi">Registrasi &amp; Check-in</a><a href="/monitoring">Monitoring</a><a href="/laporan">Laporan</a><a href="/riwayat">Riwayat</a><a href="/csr">CSR</a><a href="/ssr">SSR</a></nav>
+  <nav><a href="/" class="aktif">📊 Dashboard</a><a href="/acara">📅 Acara</a><a href="/registrasi">📝 Registrasi &amp; Check-in</a><a href="/monitoring">📡 Monitoring</a><a href="/laporan">📈 Laporan</a><a href="/riwayat">🕘 Riwayat</a><a href="/csr">🌐 Daftar Acara (CSR)</a><a href="/ssr">🖥️ Daftar Acara (SSR)</a></nav>
   <h1>Dashboard</h1>
   <p id="info" role="status"></p>
+  <div class="spanduk">
+    <h2>Kelola acara kampus dalam satu tempat</h2>
+    <div>Pendaftaran peserta, tiket, dan check-in.</div>
+    <a href="/acara">+ Buat acara</a>
+  </div>
   <div class="kartu" id="kartu"></div>
+  <h2>Daftar acara</h2>
+  <main id="ringkas"></main>
   <script src="/static/app.js"></script>
   <script>
     jalankan(async () => {
@@ -21,6 +28,18 @@
         kotak.append(buat("strong", d[kunci].toLocaleString("id-ID")));
         return kotak;
       }));
+    });
+
+    jalankan(async () => {
+      const acara = await api("/api/catalog");
+      const kartu = acara.map((a) => {
+        const artikel = buat("article", buat("h2", a.nama));
+        artikel.append(buat("p", `📍 ${a.lokasi}`), buat("p", `🗓️ ${a.tanggal}`));
+        const sisa = a.tiket.reduce((jumlah, t) => jumlah + t.sisa_kuota, 0);
+        artikel.append(buat("p", a.tiket.length ? `🎫 Sisa kuota: ${sisa}` : "🎫 Belum ada tiket"));
+        return artikel;
+      });
+      el("ringkas").replaceChildren(...(kartu.length ? kartu : [buat("p", "Belum ada acara.")]));
     });
   </script>
 </body>

@@ -1,12 +1,45 @@
-body { font-family: system-ui, sans-serif; max-width: 860px; margin: 0 auto; padding: 16px; color: #1f2937; }
-nav { display: flex; flex-wrap: wrap; gap: 12px; padding-bottom: 12px; border-bottom: 2px solid #0f766e; }
-a { color: #0f766e; }
+:root { --utama: #4f46e5; --gelap: #171634; --teks: #1e1b39; --redup: #6b6a85; --garis: #e6e5f0; --latar: #f5f5fb; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px 32px 48px 272px; background: var(--latar); color: var(--teks); font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.5; }
+nav { position: fixed; inset: 0 auto 0 0; width: 240px; display: flex; flex-direction: column; gap: 4px; padding: 24px 16px; background: var(--gelap); overflow-y: auto; }
+nav::before { content: "🎟️ GelarAcara"; color: #fff; font-size: 1.35rem; font-weight: 700; padding: 0 12px 20px; }
+nav a { color: #c7c6e4; text-decoration: none; padding: 10px 12px; border-radius: 10px; }
+nav a:hover { background: #2a2858; color: #fff; }
+nav a.aktif { background: var(--utama); color: #fff; font-weight: 600; }
+h1 { margin: 0 0 4px; font-size: 1.9rem; }
+h2 { font-size: 1.2rem; margin: 24px 0 8px; }
+a { color: var(--utama); }
+form, article, table { background: #fff; border: 1px solid var(--garis); border-radius: 14px; box-shadow: 0 4px 16px rgba(30, 27, 57, .05); }
+form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; padding: 20px; margin: 12px 0 24px; }
+textarea { grid-column: 1 / -1; min-height: 90px; }
+input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--garis); border-radius: 9px; font: inherit; background: #fff; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--utama); border-color: transparent; }
+button { padding: 9px 16px; border: 0; border-radius: 9px; background: var(--utama); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover { filter: brightness(1.12); }
+button[type="reset"], td button { background: #eeedfd; color: var(--utama); }
 table { width: 100%; border-collapse: collapse; margin: 12px 0; display: block; overflow-x: auto; }
-th, td { border: 1px solid #d1d5db; padding: 8px; text-align: left; }
-form { display: grid; gap: 8px; max-width: 420px; margin: 12px 0; }
-input, select, textarea, button { padding: 8px; font: inherit; }
-button { cursor: pointer; }
-.kartu { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
-.kartu div { border: 1px solid #d1d5db; border-radius: 8px; padding: 12px 20px; }
-.kartu strong { display: block; font-size: 1.6rem; }
-#info { font-weight: bold; min-height: 1.5em; }
+thead, tbody { display: table; width: 100%; min-width: 560px; }
+tr { display: table-row; }
+th { background: #faf9ff; color: var(--redup); font-size: .85rem; }
+th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--garis); overflow-wrap: anywhere; }
+table { table-layout: fixed; }
+thead, tbody { table-layout: fixed; }
+tbody:empty::after { content: "Belum ada data"; display: block; padding: 20px; color: var(--redup); }
+#info:not(:empty) { background: #eeedfd; border-left: 4px solid var(--utama); padding: 10px 14px; border-radius: 8px; font-weight: 600; }
+.kartu { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 16px 0; }
+.kartu div { background: #fff; border: 1px solid var(--garis); border-top: 4px solid var(--utama); border-radius: 14px; padding: 16px 18px; color: var(--redup); }
+.kartu strong { display: block; font-size: 1.8rem; color: var(--teks); }
+.spanduk { background: linear-gradient(120deg, #4f46e5, #9333ea); color: #fff; border-radius: 18px; padding: 26px 28px; margin: 12px 0; }
+.spanduk h2 { margin: 0; font-size: 1.5rem; }
+.spanduk a { display: inline-block; margin-top: 12px; background: #fff; color: var(--utama); padding: 8px 16px; border-radius: 9px; text-decoration: none; font-weight: 600; }
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 12px; }
+article { padding: 18px 20px; border-top: 4px solid var(--utama); }
+article h2 { margin: 0; }
+article p { color: var(--redup); margin: 4px 0; }
+article ul { padding-left: 18px; }
+#riwayat { height: 240px; overflow-y: auto; background: #fff; border: 1px solid var(--garis); border-radius: 14px; padding: 14px; }
+@media (max-width: 760px) {
+  body { padding: 0 14px 32px; }
+  nav { position: static; width: auto; flex-direction: row; flex-wrap: wrap; margin: 0 -14px 20px; padding: 14px; }
+  nav::before { width: 100%; padding-bottom: 8px; }
+}

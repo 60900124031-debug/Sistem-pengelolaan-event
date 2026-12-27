@@ -1,4 +1,5 @@
 from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -36,6 +37,7 @@ class RegistrationIn(BaseModel):
     nama: str = Field(min_length=3, max_length=100)
     email: str = Field(max_length=150, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
     no_hp: str = Field(pattern=r"^08\d{8,11}$")
+    kategori: Literal["umum", "mahasiswa", "earlybird"] = "umum"
 
 
 class RegistrationOut(BaseModel):

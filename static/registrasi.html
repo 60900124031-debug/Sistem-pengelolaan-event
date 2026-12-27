@@ -7,12 +7,17 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <nav><a href="/">Dashboard</a><a href="/acara">Acara</a><a href="/registrasi">Registrasi &amp; Check-in</a><a href="/monitoring">Monitoring</a><a href="/laporan">Laporan</a><a href="/riwayat">Riwayat</a><a href="/csr">CSR</a><a href="/ssr">SSR</a></nav>
+  <nav><a href="/">📊 Dashboard</a><a href="/acara">📅 Acara</a><a href="/registrasi" class="aktif">📝 Registrasi &amp; Check-in</a><a href="/monitoring">📡 Monitoring</a><a href="/laporan">📈 Laporan</a><a href="/riwayat">🕘 Riwayat</a><a href="/csr">🌐 Daftar Acara (CSR)</a><a href="/ssr">🖥️ Daftar Acara (SSR)</a></nav>
   <h1>Registrasi & Check-in</h1>
   <p id="info" role="status"></p>
   <h2>Daftar peserta</h2>
   <form id="daftar-form">
     <select name="ticket_type_id" id="pilihan" required></select>
+    <select name="kategori">
+      <option value="umum">Umum (harga penuh)</option>
+      <option value="mahasiswa">Mahasiswa (potongan 10%)</option>
+      <option value="earlybird">Early Bird (potongan 15%)</option>
+    </select>
     <input name="nama" placeholder="Nama" minlength="3" maxlength="100" required>
     <input name="email" type="email" placeholder="Email" maxlength="150" required>
     <input name="no_hp" placeholder="No. HP (08...)" pattern="08[0-9]{8,11}" required>
@@ -53,7 +58,7 @@
       jalankan(async () => {
         const hasil = await api("/api/registrations", "POST", nilaiForm(el("daftar-form")));
         el("daftar-form").reset();
-        el("info").textContent = "Berhasil. Token: " + hasil.token;
+        el("info").textContent = `Berhasil. Bayar Rp${hasil.harga_akhir.toLocaleString("id-ID")}. Token: ${hasil.token}`;
         await muat();
       });
     };
