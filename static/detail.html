@@ -31,7 +31,7 @@
     async function muat() {
       const a = await api(`/api/events/${id}`);
       el("nama").textContent = a.nama;
-      el("keterangan").textContent = `${a.lokasi} - ${a.tanggal}`;
+      el("keterangan").textContent = `${a.lokasi} - ${a.tanggal}` + (a.jam_mulai ? `, ${a.jam_mulai.slice(0, 5)}-${a.jam_selesai.slice(0, 5)}` : "");
       el("deskripsi").textContent = a.deskripsi || "Belum ada deskripsi";
       const tiket = await api(`/api/events/${id}/tickets`);
       isiTabel("tiket", tiket.map((t) => [t.id, t.nama, t.harga, t.sisa_kuota]));

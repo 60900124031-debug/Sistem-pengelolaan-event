@@ -34,7 +34,7 @@
       const acara = await api("/api/catalog");
       const kartu = acara.map((a) => {
         const artikel = buat("article", buat("h2", a.nama));
-        artikel.append(buat("p", `📍 ${a.lokasi}`), buat("p", `🗓️ ${a.tanggal}`));
+        artikel.append(buat("p", `📍 ${a.lokasi}`), buat("p", `🗓️ ${a.tanggal} | ${a.jam}`));
         const sisa = a.tiket.reduce((jumlah, t) => jumlah + t.sisa_kuota, 0);
         artikel.append(buat("p", a.tiket.length ? `🎫 Sisa kuota: ${sisa}` : "🎫 Belum ada tiket"));
         return artikel;

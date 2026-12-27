@@ -28,3 +28,7 @@ class CheckInError(DomainError):
 
 class PriceError(DomainError):
     status_code = 503
+
+
+class ScheduleConflictError(DomainError):
+    status_code = 409

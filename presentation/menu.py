@@ -24,6 +24,8 @@ def main():
                         nama=input("Nama: "),
                         lokasi=input("Lokasi: "),
                         tanggal=input("Tanggal (YYYY-MM-DD): "),
+                        jam_mulai=input("Jam mulai (HH:MM): "),
+                        jam_selesai=input("Jam selesai (HH:MM): "),
                     )
                     service.create_event(data.model_dump())
                     print("Acara tersimpan")

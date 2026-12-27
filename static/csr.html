@@ -32,7 +32,7 @@
           for (const t of item.tiket) {
             tiket.append(buat("li", `${t.nama}: Rp${t.harga} (sisa ${t.sisa_kuota})`));
           }
-          artikel.append(buat("h2", item.nama), buat("p", `${item.lokasi} - ${item.tanggal}`), tiket);
+          artikel.append(buat("h2", item.nama), buat("p", `${item.lokasi} - ${item.tanggal}, ${item.jam}`), tiket);
           return artikel;
         });
         daftar.replaceChildren(...(kartu.length ? kartu : [buat("p", "Belum ada acara.")]));

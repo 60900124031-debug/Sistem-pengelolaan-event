@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, time
 
 from sqlalchemy import CheckConstraint, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
@@ -13,6 +13,8 @@ class Event(Base):
     deskripsi: Mapped[str] = mapped_column(String(1000), default="")
     lokasi: Mapped[str] = mapped_column(String(150))
     tanggal: Mapped[date]
+    jam_mulai: Mapped[time | None]
+    jam_selesai: Mapped[time | None]
 
 
 class TicketType(Base):

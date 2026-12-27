@@ -16,6 +16,11 @@ def ambil_katalog(service: EventService):
             "nama": acara.nama,
             "lokasi": acara.lokasi,
             "tanggal": acara.tanggal.isoformat(),
+            "jam": (
+                f"{acara.jam_mulai:%H:%M}-{acara.jam_selesai:%H:%M}"
+                if acara.jam_mulai and acara.jam_selesai
+                else "jam belum diisi"
+            ),
             "tiket": [
                 {"nama": t.nama, "harga": t.harga, "sisa_kuota": t.sisa_kuota}
                 for t in service.list_tickets(acara.id)

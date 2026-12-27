@@ -1,5 +1,5 @@
 """Mengisi data contoh untuk demo. Jalankan: python seed_data.py"""
-from datetime import date
+from datetime import date, time
 
 from business_logic.service import EventService
 from data_access.database import Base, SessionLocal, engine
@@ -22,7 +22,8 @@ with SessionLocal() as db:
         if nama in ada:
             continue
         acara = service.create_event(
-            {"nama": nama, "lokasi": lokasi, "tanggal": tanggal, "deskripsi": deskripsi}
+            {"nama": nama, "lokasi": lokasi, "tanggal": tanggal, "deskripsi": deskripsi,
+             "jam_mulai": time(9, 0), "jam_selesai": time(12, 0)}
         )
         service.add_ticket(acara.id, {"nama": "Reguler", "harga": harga, "sisa_kuota": kuota})
         print("Ditambahkan:", nama)
