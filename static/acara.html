@@ -14,14 +14,17 @@
     <input name="nama" placeholder="Nama acara" maxlength="150" required>
     <input name="lokasi" placeholder="Lokasi" minlength="3" maxlength="150" required>
     <input name="tanggal" type="date" required>
+    <label>Jam mulai <input name="jam_mulai" type="time" required></label>
+    <label>Jam selesai <input name="jam_selesai" type="time" required></label>
     <textarea name="deskripsi" placeholder="Deskripsi: tujuan, peserta, pemateri, materi, jadwal" maxlength="1000"></textarea>
-    <button>Simpan</button>
+    <button id="simpan">Simpan</button>
     <button type="reset">Batal ubah</button>
   </form>
-  <table><thead><tr><th>Nama</th><th>Lokasi</th><th>Tanggal</th><th>Aksi</th></tr></thead><tbody id="daftar"></tbody></table>
+  <table><thead><tr><th>Nama</th><th>Lokasi</th><th>Tanggal</th><th>Jam</th><th>Aksi</th></tr></thead><tbody id="daftar"></tbody></table>
   <script src="/static/app.js"></script>
   <script>
     let idUbah = null;
+    el("form").elements.tanggal.min = new Date().toLocaleDateString("sv-SE"); // hari ini, format YYYY-MM-DD
 
     async function muat() {
       const acara = await api("/api/events");
@@ -32,20 +35,30 @@
         aksi.append(" ", tombol("Ubah", () => {
           idUbah = a.id;
           for (const k of ["nama", "lokasi", "tanggal", "deskripsi"]) el("form").elements[k].value = a[k];
-          el("info").textContent = "Mengubah: " + a.nama;
+          for (const k of ["jam_mulai", "jam_selesai"]) el("form").elements[k].value = a[k]?.slice(0, 5) ?? "";
+          el("info").textContent = "Mengubah: " + a.nama + ". Ubah isinya, lalu klik Simpan perubahan.";
+          el("simpan").textContent = "Simpan perubahan";
+          el("info").scrollIntoView({ behavior: "smooth" });
+          el("form").elements.nama.focus({ preventScroll: true });
         }), " ", tombol("Hapus", async () => {
           if (!confirm(`Hapus acara ${a.nama}?`)) return;
           await api(`/api/events/${a.id}`, "DELETE");
           el("info").textContent = "Acara dihapus";
           await muat();
         }));
-        return [a.nama, a.lokasi, a.tanggal, aksi];
+        const jam = a.jam_mulai ? `${a.jam_mulai.slice(0, 5)}-${a.jam_selesai.slice(0, 5)}` : "-";
+        return [a.nama, a.lokasi, a.tanggal, jam, aksi];
       }));
     }
 
-    el("form").onreset = () => { idUbah = null; el("info").textContent = ""; };
+    el("form").onreset = () => {
+      idUbah = null;
+      el("info").textContent = "";
+      el("simpan").textContent = "Simpan";
+    };
     el("form").onsubmit = (event) => {
       event.preventDefault();
+      el("info").scrollIntoView({ behavior: "smooth" });
       jalankan(async () => {
         const url = idUbah ? `/api/events/${idUbah}` : "/api/events";
         await api(url, idUbah ? "PUT" : "POST", nilaiForm(el("form")));

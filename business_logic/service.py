@@ -1,4 +1,5 @@
 import uuid
+from datetime import date, datetime, time, timedelta
 
 from business_logic.exceptions import (
     CheckInError,
@@ -7,9 +8,23 @@ from business_logic.exceptions import (
     InvalidEventError,
     NotFoundError,
     QuotaExceededError,
+    ScheduleConflictError,
 )
 from business_logic.pricing import JavaPriceCalculator
 from data_access.models import Event, Participant, Registration, TicketType
+
+JEDA = timedelta(hours=1)
+
+
+def geser(jam, selisih):
+    """Menambah atau mengurangi jam tanpa melewati batas hari."""
+    hari = date(2000, 1, 1)
+    hasil = datetime.combine(hari, jam) + selisih
+    if hasil.date() < hari:
+        return time.min
+    if hasil.date() > hari:
+        return time.max
+    return hasil.time()
 
 
 class EventService:
@@ -20,6 +35,22 @@ class EventService:
     def _check_name(self, nama):
         if len(nama.strip()) < 3:
             raise InvalidEventError("Nama acara minimal 3 karakter")
+
+    def _check_schedule(self, data, kecuali_id=None):
+        if data["tanggal"] < date.today():
+            raise InvalidEventError("Tanggal acara minimal hari ini")
+        mulai, selesai = data["jam_mulai"], data["jam_selesai"]
+        if selesai <= mulai:
+            raise InvalidEventError("Jam selesai harus setelah jam mulai")
+        lain = self.repo.find_conflict(
+            data["tanggal"], geser(mulai, -JEDA), geser(selesai, JEDA), kecuali_id
+        )
+        if lain is not None:
+            raise ScheduleConflictError(
+                f"Jadwal bentrok dengan {lain.nama} "
+                f"({lain.jam_mulai:%H:%M}-{lain.jam_selesai:%H:%M}). "
+                "Harus ada jeda minimal 1 jam."
+            )
 
     def get_event(self, event_id):
         event = self.repo.get_event(event_id)
@@ -36,6 +67,7 @@ class EventService:
 
     def create_event(self, data: dict):
         self._check_name(data["nama"])
+        self._check_schedule(data)
         event = self.repo.add(Event(**data))
         self.repo.log(f"Acara dibuat: {event.nama}")
         self.repo.commit()
@@ -44,6 +76,7 @@ class EventService:
     def update_event(self, event_id, data: dict):
         self._check_name(data["nama"])
         event = self.get_event(event_id)
+        self._check_schedule(data, kecuali_id=event_id)
         for key, value in data.items():
             setattr(event, key, value)
         self.repo.log(f"Acara diubah: {event.nama}")

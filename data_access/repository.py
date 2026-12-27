@@ -21,6 +21,17 @@ class EventRepository:
     def list_events(self):
         return self.db.scalars(select(Event).order_by(Event.id)).all()
 
+    def find_conflict(self, tanggal, jam_mulai, jam_selesai, kecuali_id=None):
+        # Dua jadwal bentrok jika masing-masing mulai sebelum yang lain selesai
+        query = select(Event).where(
+            Event.tanggal == tanggal,
+            Event.jam_mulai < jam_selesai,
+            Event.jam_selesai > jam_mulai,
+        )
+        if kecuali_id is not None:
+            query = query.where(Event.id != kecuali_id)
+        return self.db.scalars(query.limit(1)).first()
+
     def get_event(self, event_id):
         return self.db.get(Event, event_id)
 
@@ -32,11 +43,18 @@ class EventRepository:
         return self.db.get(TicketType, ticket_id)
 
     def delete_event(self, event):
+        tiket = select(TicketType.id).where(TicketType.event_id == event.id)
+        self.db.execute(delete(Registration).where(Registration.ticket_type_id.in_(tiket)))
         self.db.execute(delete(TicketType).where(TicketType.event_id == event.id))
         self.db.delete(event)
 
     def event_has_registrations(self, event_id):
-        query = select(Registration.id).join(TicketType).where(TicketType.event_id == event_id)
+        # Hanya pendaftaran aktif (terdaftar atau hadir) yang mengunci acara
+        query = (
+            select(Registration.id)
+            .join(TicketType)
+            .where(TicketType.event_id == event_id, Registration.status != "batal")
+        )
         return self.db.execute(query.limit(1)).first() is not None
 
     def get_participant_by_email(self, email):

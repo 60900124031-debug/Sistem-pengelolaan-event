@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, time
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -10,11 +10,15 @@ class EventIn(BaseModel):
     deskripsi: str = Field(default="", max_length=1000)
     lokasi: str = Field(min_length=3, max_length=150)
     tanggal: date
+    jam_mulai: time
+    jam_selesai: time
 
 
 class EventOut(EventIn):
     model_config = ConfigDict(from_attributes=True)
     id: int
+    jam_mulai: time | None  # acara lama belum punya jam
+    jam_selesai: time | None
 
 
 class TicketIn(BaseModel):

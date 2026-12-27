@@ -13,7 +13,7 @@
     {% for item in acara %}
     <article>
       <h2>{{ item.nama }}</h2>
-      <p>{{ item.lokasi }} - {{ item.tanggal }}</p>
+      <p>{{ item.lokasi }} - {{ item.tanggal }}, {{ item.jam }}</p>
       <ul>
         {% for t in item.tiket %}
         <li>{{ t.nama }}: Rp{{ t.harga }} (sisa {{ t.sisa_kuota }})</li>
