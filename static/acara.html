@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kelola Acara - GelarAcara</title>
   <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/menu.js" defer></script>
 </head>
 <body>
   <nav><a href="/">📊 Dashboard</a><a href="/acara" class="aktif">📅 Acara</a><a href="/registrasi">📝 Registrasi &amp; Check-in</a><a href="/monitoring">📡 Monitoring</a><a href="/laporan">📈 Laporan</a><a href="/riwayat">🕘 Riwayat</a><a href="/csr">🌐 Daftar Acara (CSR)</a><a href="/ssr">🖥️ Daftar Acara (SSR)</a></nav>
@@ -21,7 +22,7 @@
     <button type="reset">Batal ubah</button>
   </form>
   <table><thead><tr><th>Nama</th><th>Lokasi</th><th>Tanggal</th><th>Jam</th><th>Aksi</th></tr></thead><tbody id="daftar"></tbody></table>
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=2"></script>
   <script>
     let idUbah = null;
     el("form").elements.tanggal.min = new Date().toLocaleDateString("sv-SE"); // hari ini, format YYYY-MM-DD
@@ -29,7 +30,8 @@
     async function muat() {
       const acara = await api("/api/events");
       isiTabel("daftar", acara.map((a) => {
-        const detail = buat("a", "Detail");
+        const detail = buat("a", "");
+        beriIkon(detail, "Detail");
         detail.href = `/detail?id=${a.id}`;
         const aksi = buat("div", detail);
         aksi.append(" ", tombol("Ubah", () => {
