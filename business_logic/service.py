@@ -1,6 +1,7 @@
 import uuid
 
 from business_logic.exceptions import (
+    CheckInError,
     DuplicateRegistrationError,
     EventInUseError,
     InvalidEventError,
@@ -34,6 +35,7 @@ class EventService:
     def create_event(self, data: dict):
         self._check_name(data["nama"])
         event = self.repo.add(Event(**data))
+        self.repo.log(f"Acara dibuat: {event.nama}")
         self.repo.commit()
         return event
 
@@ -42,6 +44,7 @@ class EventService:
         event = self.get_event(event_id)
         for key, value in data.items():
             setattr(event, key, value)
+        self.repo.log(f"Acara diubah: {event.nama}")
         self.repo.commit()
         return event
 
@@ -49,12 +52,14 @@ class EventService:
         event = self.get_event(event_id)
         if self.repo.event_has_registrations(event_id):
             raise EventInUseError("Acara sudah memiliki pendaftar, tidak bisa dihapus")
+        self.repo.log(f"Acara dihapus: {event.nama}")
         self.repo.delete_event(event)
         self.repo.commit()
 
     def add_ticket(self, event_id, data: dict):
         self.get_event(event_id)
         ticket = self.repo.add(TicketType(event_id=event_id, **data))
+        self.repo.log(f"Tiket ditambahkan: {ticket.nama}")
         self.repo.commit()
         return ticket
 
@@ -82,6 +87,7 @@ class EventService:
                 harga_akhir=ticket.harga,
             )
         )
+        self.repo.log(f"Registrasi baru: {participant.nama}")
         self.repo.commit()
         return registration
 
@@ -90,6 +96,7 @@ class EventService:
         if registration is None or not self.repo.cancel(token):
             raise NotFoundError("Registrasi aktif tidak ditemukan")
         self.repo.return_quota(registration.ticket_type_id)
+        self.repo.log(f"Registrasi dibatalkan: {token[:8]}")
         self.repo.commit()
 
     def list_registrations(self):
@@ -105,3 +112,41 @@ class EventService:
             }
             for r, p, t, e in self.repo.list_registrations()
         ]
+
+    def check_in(self, token):
+        token = token.strip()
+        if self.repo.get_registration(token) is None:
+            raise NotFoundError("Token tidak ditemukan")
+        if not self.repo.check_in(token):
+            raise CheckInError("Token sudah dipakai atau registrasi dibatalkan")
+        self.repo.log(f"Check-in: {token[:8]}")
+        self.repo.commit()
+
+    def list_activities(self):
+        return [
+            {"waktu": a.waktu.strftime("%d-%m-%Y %H:%M:%S"), "pesan": a.pesan}
+            for a in self.repo.list_activities()
+        ]
+
+    def report(self):
+        data = self.repo.list_registrations()
+        hasil = []
+        for event in self.repo.list_events():
+            milik = [r for r, _, _, e in data if e.id == event.id]
+            aktif = [r for r in milik if r.status != "batal"]
+            hasil.append(
+                {
+                    "acara": event.nama,
+                    "peserta": len(aktif),
+                    "hadir": sum(r.status == "hadir" for r in milik),
+                    "batal": len(milik) - len(aktif),
+                    "pendapatan": sum(r.harga_akhir for r in aktif),
+                    "sisa_kuota": sum(t.sisa_kuota for t in self.repo.list_tickets(event.id)),
+                }
+            )
+        return hasil
+
+    def dashboard(self):
+        laporan = self.report()
+        kunci = ["peserta", "hadir", "pendapatan", "sisa_kuota"]
+        return {"acara": len(laporan), **{k: sum(x[k] for x in laporan) for k in kunci}}

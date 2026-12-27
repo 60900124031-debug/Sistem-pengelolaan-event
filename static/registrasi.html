@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registrasi & Check-in - GelarAcara</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav><a href="/">Dashboard</a><a href="/acara">Acara</a><a href="/registrasi">Registrasi &amp; Check-in</a><a href="/monitoring">Monitoring</a><a href="/laporan">Laporan</a><a href="/riwayat">Riwayat</a><a href="/csr">CSR</a><a href="/ssr">SSR</a></nav>
+  <h1>Registrasi & Check-in</h1>
+  <p id="info" role="status"></p>
+  <h2>Daftar peserta</h2>
+  <form id="daftar-form">
+    <select name="ticket_type_id" id="pilihan" required></select>
+    <input name="nama" placeholder="Nama" minlength="3" maxlength="100" required>
+    <input name="email" type="email" placeholder="Email" maxlength="150" required>
+    <input name="no_hp" placeholder="No. HP (08...)" pattern="08[0-9]{8,11}" required>
+    <button>Daftar</button>
+  </form>
+  <h2>Check-in</h2>
+  <form id="checkin-form">
+    <input name="token" placeholder="Tempel token peserta" required>
+    <button>Check-in</button>
+  </form>
+  <table><thead><tr><th>Nama</th><th>Acara</th><th>Tiket</th><th>Status</th><th>Token</th><th>Aksi</th></tr></thead><tbody id="daftar"></tbody></table>
+  <script src="/static/app.js"></script>
+  <script>
+    async function muat() {
+      const pilihan = [];
+      for (const a of await api("/api/events")) {
+        for (const t of await api(`/api/events/${a.id}/tickets`)) {
+          const o = buat("option", `${a.nama} - ${t.nama} (sisa ${t.sisa_kuota})`);
+          o.value = t.id;
+          pilihan.push(o);
+        }
+      }
+      el("pilihan").replaceChildren(...pilihan);
+      const peserta = await api("/api/registrations");
+      isiTabel("daftar", peserta.map((p) => [
+        p.nama, p.acara, p.tiket, p.status, p.token,
+        p.status === "batal" ? "-" : tombol("Batalkan", async () => {
+          if (!confirm(`Batalkan registrasi ${p.nama}?`)) return;
+          await api(`/api/registrations/${p.token}`, "DELETE");
+          el("info").textContent = "Registrasi dibatalkan";
+          await muat();
+        }),
+      ]));
+    }
+
+    el("daftar-form").onsubmit = (event) => {
+      event.preventDefault();
+      jalankan(async () => {
+        const hasil = await api("/api/registrations", "POST", nilaiForm(el("daftar-form")));
+        el("daftar-form").reset();
+        el("info").textContent = "Berhasil. Token: " + hasil.token;
+        await muat();
+      });
+    };
+    el("checkin-form").onsubmit = (event) => {
+      event.preventDefault();
+      jalankan(async () => {
+        const token = encodeURIComponent(el("checkin-form").elements.token.value.trim());
+        const hasil = await api(`/api/registrations/${token}/checkin`, "POST");
+        el("checkin-form").reset();
+        el("info").textContent = hasil.pesan;
+        await muat();
+      });
+    };
+    jalankan(muat);
+  </script>
+</body>
+</html>

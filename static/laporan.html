@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laporan - GelarAcara</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav><a href="/">Dashboard</a><a href="/acara">Acara</a><a href="/registrasi">Registrasi &amp; Check-in</a><a href="/monitoring">Monitoring</a><a href="/laporan">Laporan</a><a href="/riwayat">Riwayat</a><a href="/csr">CSR</a><a href="/ssr">SSR</a></nav>
+  <h1>Laporan</h1>
+  <p id="info" role="status"></p>
+  <p><a href="/api/reports/csv">Unduh CSV</a></p>
+  <table><thead><tr><th>Acara</th><th>Peserta</th><th>Hadir</th><th>Batal</th><th>Pendapatan (Rp)</th><th>Sisa kuota</th></tr></thead><tbody id="daftar"></tbody></table>
+  <script src="/static/app.js"></script>
+  <script>
+    jalankan(async () => {
+      const data = await api("/api/reports");
+      isiTabel("daftar", data.map((d) => [d.acara, d.peserta, d.hadir, d.batal, d.pendapatan.toLocaleString("id-ID"), d.sisa_kuota]));
+    });
+  </script>
+</body>
+</html>

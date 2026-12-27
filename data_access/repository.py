@@ -1,7 +1,7 @@
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
-from data_access.models import Event, Participant, Registration, TicketType
+from data_access.models import ActivityLog, Event, Participant, Registration, TicketType
 
 
 class EventRepository:
@@ -91,3 +91,18 @@ class EventRepository:
             .order_by(Registration.id)
         )
         return self.db.execute(query).all()
+
+    def log(self, pesan):
+        self.db.add(ActivityLog(pesan=pesan[:300]))
+
+    def list_activities(self, limit=100):
+        query = select(ActivityLog).order_by(ActivityLog.id.desc()).limit(limit)
+        return self.db.scalars(query).all()
+
+    def check_in(self, token):
+        query = (
+            update(Registration)
+            .where(Registration.token == token, Registration.status == "terdaftar")
+            .values(status="hadir")
+        )
+        return self.db.execute(query).rowcount == 1

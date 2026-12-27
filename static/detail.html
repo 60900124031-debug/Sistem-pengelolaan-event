@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detail Acara - GelarAcara</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav><a href="/">Dashboard</a><a href="/acara">Acara</a><a href="/registrasi">Registrasi &amp; Check-in</a><a href="/monitoring">Monitoring</a><a href="/laporan">Laporan</a><a href="/riwayat">Riwayat</a><a href="/csr">CSR</a><a href="/ssr">SSR</a></nav>
+  <h1>Detail Acara</h1>
+  <p id="info" role="status"></p>
+  <h2 id="nama"></h2>
+  <p id="keterangan"></p>
+  <p id="deskripsi"></p>
+  <table><thead><tr><th>ID</th><th>Tiket</th><th>Harga</th><th>Sisa kuota</th></tr></thead><tbody id="tiket"></tbody></table>
+  <h3>Tambah jenis tiket</h3>
+  <form id="form">
+    <input name="nama" placeholder="Nama tiket" minlength="3" maxlength="100" required>
+    <input name="harga" type="number" min="0" max="100000000" placeholder="Harga" required>
+    <input name="sisa_kuota" type="number" min="1" max="100000" placeholder="Kuota" required>
+    <button>Tambah tiket</button>
+  </form>
+  <h3>Evaluasi proposal (AI)</h3>
+  <button type="button" id="evaluasi">Evaluasi</button>
+  <p id="hasil"></p>
+  <script src="/static/app.js"></script>
+  <script>
+    const id = Number(new URLSearchParams(location.search).get("id"));
+
+    async function muat() {
+      const a = await api(`/api/events/${id}`);
+      el("nama").textContent = a.nama;
+      el("keterangan").textContent = `${a.lokasi} - ${a.tanggal}`;
+      el("deskripsi").textContent = a.deskripsi || "Belum ada deskripsi";
+      const tiket = await api(`/api/events/${id}/tickets`);
+      isiTabel("tiket", tiket.map((t) => [t.id, t.nama, t.harga, t.sisa_kuota]));
+    }
+
+    el("form").onsubmit = (event) => {
+      event.preventDefault();
+      jalankan(async () => {
+        await api(`/api/events/${id}/tickets`, "POST", nilaiForm(el("form")));
+        el("form").reset();
+        el("info").textContent = "Tiket ditambahkan";
+        await muat();
+      });
+    };
+    el("evaluasi").onclick = () => jalankan(async () => {
+      el("hasil").textContent = "Mengevaluasi...";
+      const h = await api(`/api/events/${id}/evaluate`, "POST");
+      el("hasil").textContent = `Grade ${h.grade} (skor ${h.similarity_score}), sumber: ${h.sumber}. ${h.notes}`;
+    });
+    jalankan(muat);
+  </script>
+</body>
+</html>

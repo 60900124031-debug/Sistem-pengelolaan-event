@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - GelarAcara</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav><a href="/">Dashboard</a><a href="/acara">Acara</a><a href="/registrasi">Registrasi &amp; Check-in</a><a href="/monitoring">Monitoring</a><a href="/laporan">Laporan</a><a href="/riwayat">Riwayat</a><a href="/csr">CSR</a><a href="/ssr">SSR</a></nav>
+  <h1>Dashboard</h1>
+  <p id="info" role="status"></p>
+  <div class="kartu" id="kartu"></div>
+  <script src="/static/app.js"></script>
+  <script>
+    jalankan(async () => {
+      const d = await api("/api/dashboard");
+      const label = { acara: "Acara", peserta: "Peserta", hadir: "Sudah check-in", pendapatan: "Pendapatan (Rp)", sisa_kuota: "Sisa kuota" };
+      el("kartu").replaceChildren(...Object.entries(label).map(([kunci, teks]) => {
+        const kotak = buat("div", teks);
+        kotak.append(buat("strong", d[kunci].toLocaleString("id-ID")));
+        return kotak;
+      }));
+    });
+  </script>
+</body>
+</html>
