@@ -20,3 +20,7 @@ class DuplicateRegistrationError(DomainError):
 
 class EventInUseError(DomainError):
     status_code = 409
+
+
+class CheckInError(DomainError):
+    status_code = 409

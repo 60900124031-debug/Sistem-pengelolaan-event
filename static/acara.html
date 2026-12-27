@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kelola Acara - GelarAcara</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav><a href="/">Dashboard</a><a href="/acara">Acara</a><a href="/registrasi">Registrasi &amp; Check-in</a><a href="/monitoring">Monitoring</a><a href="/laporan">Laporan</a><a href="/riwayat">Riwayat</a><a href="/csr">CSR</a><a href="/ssr">SSR</a></nav>
+  <h1>Kelola Acara</h1>
+  <p id="info" role="status"></p>
+  <form id="form">
+    <input name="nama" placeholder="Nama acara" maxlength="150" required>
+    <input name="lokasi" placeholder="Lokasi" minlength="3" maxlength="150" required>
+    <input name="tanggal" type="date" required>
+    <textarea name="deskripsi" placeholder="Deskripsi: tujuan, peserta, pemateri, materi, jadwal" maxlength="1000"></textarea>
+    <button>Simpan</button>
+    <button type="reset">Batal ubah</button>
+  </form>
+  <table><thead><tr><th>Nama</th><th>Lokasi</th><th>Tanggal</th><th>Aksi</th></tr></thead><tbody id="daftar"></tbody></table>
+  <script src="/static/app.js"></script>
+  <script>
+    let idUbah = null;
+
+    async function muat() {
+      const acara = await api("/api/events");
+      isiTabel("daftar", acara.map((a) => {
+        const detail = buat("a", "Detail");
+        detail.href = `/detail?id=${a.id}`;
+        const aksi = buat("div", detail);
+        aksi.append(" ", tombol("Ubah", () => {
+          idUbah = a.id;
+          for (const k of ["nama", "lokasi", "tanggal", "deskripsi"]) el("form").elements[k].value = a[k];
+          el("info").textContent = "Mengubah: " + a.nama;
+        }), " ", tombol("Hapus", async () => {
+          if (!confirm(`Hapus acara ${a.nama}?`)) return;
+          await api(`/api/events/${a.id}`, "DELETE");
+          el("info").textContent = "Acara dihapus";
+          await muat();
+        }));
+        return [a.nama, a.lokasi, a.tanggal, aksi];
+      }));
+    }
+
+    el("form").onreset = () => { idUbah = null; el("info").textContent = ""; };
+    el("form").onsubmit = (event) => {
+      event.preventDefault();
+      jalankan(async () => {
+        const url = idUbah ? `/api/events/${idUbah}` : "/api/events";
+        await api(url, idUbah ? "PUT" : "POST", nilaiForm(el("form")));
+        el("form").reset();
+        el("info").textContent = "Acara tersimpan";
+        await muat();
+      });
+    };
+    jalankan(muat);
+  </script>
+</body>
+</html>

@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from audit_log.interfaces import LogEntry
 from audit_log.tracker import MemoryLogTracker
@@ -10,6 +11,7 @@ from business_logic.exceptions import DomainError
 from data_access import models  # noqa: F401  (mendaftarkan tabel)
 from data_access.database import Base, engine
 from presentation.evaluator_routes import router as evaluator_router
+from presentation.feature_routes import router as feature_router
 from presentation.monitoring_routes import manager
 from presentation.monitoring_routes import router as monitoring_router
 from presentation.page_routes import router as page_router
@@ -30,6 +32,8 @@ app.include_router(router)
 app.include_router(evaluator_router)
 app.include_router(monitoring_router)
 app.include_router(page_router)
+app.include_router(feature_router)
+app.mount("/static", StaticFiles(directory="static"), name="static")
 tracker = MemoryLogTracker()
 
 
@@ -50,11 +54,6 @@ async def audit_middleware(request: Request, call_next):
         return response
     finally:
         tracker.record_log(LogEntry(request.client.host, request.url.path, status_code))
-
-
-@app.get("/")
-def home():
-    return {"pesan": "GelarAcara berjalan"}
 
 
 @app.get("/test-error")
