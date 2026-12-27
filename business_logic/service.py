@@ -8,12 +8,14 @@ from business_logic.exceptions import (
     NotFoundError,
     QuotaExceededError,
 )
+from business_logic.pricing import JavaPriceCalculator
 from data_access.models import Event, Participant, Registration, TicketType
 
 
 class EventService:
-    def __init__(self, repo):
+    def __init__(self, repo, kalkulator=None):
         self.repo = repo  # dependency injection
+        self.kalkulator = kalkulator or JavaPriceCalculator()
 
     def _check_name(self, nama):
         if len(nama.strip()) < 3:
@@ -63,7 +65,7 @@ class EventService:
         self.repo.commit()
         return ticket
 
-    def register(self, ticket_type_id, nama, email, no_hp):
+    def register(self, ticket_type_id, nama, email, no_hp, kategori="umum"):
         ticket = self.repo.get_ticket(ticket_type_id)
         if ticket is None:
             raise NotFoundError("Jenis tiket tidak ditemukan")
@@ -75,6 +77,8 @@ class EventService:
         elif self.repo.is_registered(participant.id, ticket.event_id):
             raise DuplicateRegistrationError("Email ini sudah terdaftar di acara tersebut")
 
+        harga_akhir = self.kalkulator.hitung(kategori, ticket.harga)
+
         # Jika gagal, session ditutup tanpa commit sehingga semuanya dibatalkan
         if not self.repo.take_quota(ticket_type_id):
             raise QuotaExceededError("Kuota tiket sudah habis")
@@ -84,10 +88,10 @@ class EventService:
                 participant_id=participant.id,
                 ticket_type_id=ticket_type_id,
                 token=str(uuid.uuid4()),
-                harga_akhir=ticket.harga,
+                harga_akhir=harga_akhir,
             )
         )
-        self.repo.log(f"Registrasi baru: {participant.nama}")
+        self.repo.log(f"Registrasi baru: {participant.nama} ({kategori}, Rp{harga_akhir})")
         self.repo.commit()
         return registration
 
